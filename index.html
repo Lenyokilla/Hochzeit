@@ -415,6 +415,8 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 <section class="rf-step" data-step="1">
 <h3 id="rfTitle">Eure Antwort</h3>
 <p>Bitte gebt uns bis zum <b>31. Januar 2027</b> Bescheid. Eine Antwort pro Paar oder Familie reicht.</p>
+<label class="q" for="pw">Passwort aus unserer Nachricht</label>
+<input type="text" id="pw" name="pw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passwort">
 <label class="q" for="p0">Wer kommt?</label>
 <ol class="ppl" id="ppl"></ol>
 <button type="button" class="add" id="add">+1 Person</button>
@@ -499,7 +501,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rf=document.getElementById('rf'),box=document.getElementById('rfBox'),form=document.getElementById('rform');
 const steps=[...form.querySelectorAll('.rf-step')],bars=[...document.querySelectorAll('#rfSteps i')];
 let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set('kl-id',id)}
-const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:''});
+const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
@@ -538,7 +540,7 @@ essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.p
 
 /* einfache Felder */
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
-['teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
+['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
 ['dabei','zimmer','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
 const sync=()=>{slide('teilenBox',st.zimmer&&st.zimmer!=='Nein');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
 
@@ -546,27 +548,34 @@ const sync=()=>{slide('teilenBox',st.zimmer&&st.zimmer!=='Nein');slide('kontaktB
 const go=n=>{steps.forEach(s=>s.hidden=+s.dataset.step!==n);cur=n;const vis=st.dabei==='nein'?[1,4]:[1,2,3,4];bars.forEach((b,i)=>{const k=vis.indexOf(i+1);b.style.display=k<0?'none':'';b.classList.toggle('on',k>=0&&(n>=5||k<=vis.indexOf(n)))});box.scrollTo({top:0,behavior:'smooth'});voice();sync()};
 const fail=(msg,el)=>{const e=steps[cur-1].querySelector('.err');e.textContent=msg;if(el){el.focus({preventScroll:true});el.scrollIntoView({behavior:'smooth',block:'center'})}return false};
 const ok=()=>{steps[cur-1].querySelector('.err').textContent='';
-if(cur===1){st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.')}
+if(cur===1){if(!st.pw.trim())return fail('Bitte gib das Passwort aus unserer Nachricht ein.',form.elements.pw);st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.')}
 if(cur===2){for(let i=0;i<st.ppl.length;i++){const p=st.ppl[i];if(i&&!p.alter)return fail('Bitte wähle für '+p.name+' eine Altersgruppe aus.');if(!p.essen)return fail('Bitte wähle aus, was '+(i?p.name:'du')+' isst.')}}
 if(cur===3&&!st.zimmer)return fail('Bitte wähle aus, ob du/ihr übernachten möchtet.');
 if(cur===4&&st.dabei==='ja'){if(!st.beitrag)return fail('Bitte sag uns kurz, ob du/ihr einen Beitrag plant.');if(st.beitrag==='ja'&&!st.kontakt.trim())return fail('Bitte gib eine Handynummer oder E-Mail für unsere Trauzeugen an.',form.elements.kontakt)}
 return true};
 form.addEventListener('click',e=>{
-if(e.target.closest('[data-next]')){if(!ok())return;if(cur===1){if(st.dabei==='nein')return go(4);drawEssen();return go(2)}go(cur+1)}
+if(e.target.closest('[data-next]')){if(!ok())return;if(cur===1){checkPw().then(r=>{if(!r)return;if(st.dabei==='nein')return go(4);drawEssen();go(2)});return}go(cur+1)}
 if(e.target.closest('[data-back]')){if(cur===4&&st.dabei==='nein')return go(1);go(cur-1)}
 if(e.target.closest('[data-close]'))close();
 });
 
+/* Passwort prüft das Google-Skript – es steht nicht in dieser Seite */
+let pwGood=null;
+const checkPw=async()=>{if(pwGood===st.pw.trim())return true;const b=steps[0].querySelector('[data-next]');b.disabled=true;b.textContent='Einen Moment …';
+try{const r=await(await fetch(ENDPOINT+'?pw='+encodeURIComponent(st.pw.trim()))).json();if(r.pw){pwGood=st.pw.trim();return true}fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw);return false}
+catch(err){fail('Das Passwort konnte gerade nicht geprüft werden. Bitte prüft eure Internetverbindung.');return false}
+finally{b.disabled=false;b.textContent='Weiter'}};
 /* Absenden */
 form.addEventListener('submit',async e=>{e.preventDefault();if(!ok())return;
 const btn=document.getElementById('send');
 if(!ENDPOINT)return fail('Das Antwortformular wird gerade eingerichtet – bitte versucht es in Kürze noch einmal.');
 const ja=st.dabei==='ja';
-const data={key:KEY,id,gast,website:form.elements.website.value,dabei:st.dabei,
+const data={key:KEY,pw:st.pw.trim(),id,gast,website:form.elements.website.value,dabei:st.dabei,
 personen:st.ppl.map((p,i)=>({name:p.name,alter:i?(ja?p.alter:''):'Erwachsen (ab 13 Jahren)',essen:ja?p.essen:'',allergien:ja?p.allergien.trim():''})),
 zimmer:ja?st.zimmer:'',teilen:ja&&st.zimmer!=='Nein'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
 btn.disabled=true;btn.textContent='Wird gesendet …';
-try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+try{const res=await(await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();
+if(!res.ok){pwGood=null;if(res.err==='pw'){go(1);fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw)}else fail('Das hat leider nicht geklappt. Bitte versucht es noch einmal.');return}
 try{localStorage.setItem('kl-antwort','1')}catch(err){}
 document.getElementById('dankeTxt').textContent=ja?'Wir freuen uns auf '+(many()?'euch':'dich')+'! Wenn sich etwas ändert, '+(many()?'könnt ihr eure':'kannst du deine')+' Antwort hier jederzeit anpassen.':'Schade, dass es nicht klappt – danke, dass '+(many()?'ihr Bescheid gebt':'du Bescheid gibst')+'.';
 go(5);markDone();
