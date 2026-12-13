@@ -618,9 +618,11 @@ if((()=>{try{return localStorage.getItem('kl-antwort')==='1'}catch(e){return fal
 
 
 <script>
-/* Beim Öffnen des Links immer oben anfangen – außer der Link zeigt auf einen Abschnitt */
+/* Beim Öffnen und Neuladen immer oben anfangen */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-{const h=location.hash.slice(1);if(!h||!document.getElementById(h)){addEventListener('load',()=>scrollTo(0,0));scrollTo(0,0)}}
+{const top=()=>scrollTo(0,0);const h=location.hash.slice(1);
+if(h&&document.getElementById(h)&&h!=='antwort')history.replaceState(null,'',location.pathname+location.search);   /* Abschnitts-Sprungmarke beim Neuladen ignorieren */
+top();addEventListener('load',()=>setTimeout(top,0));addEventListener('pageshow',e=>{if(e.persisted)top()});}
 {
 const photos=[
 ["katrin.jpg","Katrin mit Brautstrauß, lächelnd im Wind"],
