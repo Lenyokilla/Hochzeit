@@ -402,6 +402,7 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .rf-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px}
 .rf-nav .btn.ghost{min-width:0}
 .rf-nav .btn[disabled]{opacity:.6;cursor:wait}
+.pwbox{position:relative}.pwbox input{padding-right:56px!important}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;color:var(--soft);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center}.eye:hover{color:var(--ink)}.eye .strike{display:none}.eye[aria-pressed=true] .strike{display:inline}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .priv{font-size:15px!important;color:var(--soft);font-style:italic;margin-top:24px}
 .thanks{text-align:center;padding:30px 0}
@@ -416,7 +417,7 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 <h3 id="rfTitle">Eure Antwort</h3>
 <p>Damit eure Angaben nur bei uns landen, ist das Antwortformular mit einem Passwort geschützt. Ihr findet es in unserer Nachricht.</p>
 <label class="q" for="pw">Passwort</label>
-<input type="password" id="pw" name="pw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passwort aus unserer Nachricht">
+<div class="pwbox"><input type="password" id="pw" name="pw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passwort aus unserer Nachricht"><button type="button" class="eye" id="eye" aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M4 4l16 16"/></svg></button></div>
 <p class="err" role="alert"></p>
 <div class="rf-nav"><span></span><button type="button" class="btn" data-next>Weiter</button></div>
 </section>
@@ -513,7 +514,7 @@ let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
 if(!st.ppl[0].name&&gast)st.ppl[0].name=gast.replace(/^Liebe[rs]? /,'').replace(/ und .*/,'');
-const save=()=>ls.set('kl-entwurf',st);
+const save=()=>ls.set('kl-entwurf',Object.assign({},st,{pw:''}));
 let cur=1;
 const stepEl=()=>steps.find(s=>+s.dataset.step===cur);
 
@@ -569,9 +570,9 @@ if(e.target.closest('[data-close]'))close();
 });
 
 /* Passwort prüft das Google-Skript – es steht nicht in dieser Seite */
-let pwGood=(()=>{try{return localStorage.getItem('kl-pw-ok')}catch(e){return null}})();
+let pwGood=null;try{localStorage.removeItem('kl-pw-ok')}catch(e){}
 const checkPw=async()=>{if(pwGood===st.pw.trim())return true;const b=stepEl().querySelector('[data-next]');b.disabled=true;b.textContent='Einen Moment …';
-try{const r=await(await fetch(ENDPOINT+'?pw='+encodeURIComponent(st.pw.trim()))).json();if(r.pw){pwGood=st.pw.trim();try{localStorage.setItem('kl-pw-ok',pwGood)}catch(e){}return true}fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw);return false}
+try{const r=await(await fetch(ENDPOINT+'?pw='+encodeURIComponent(st.pw.trim()))).json();if(r.pw){pwGood=st.pw.trim();return true}fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw);return false}
 catch(err){fail('Das Passwort konnte gerade nicht geprüft werden. Bitte prüft eure Internetverbindung.');return false}
 finally{b.disabled=false;b.textContent='Weiter'}};
 /* Absenden */
@@ -584,7 +585,7 @@ personen:st.ppl.map((p,i)=>({name:p.name,alter:i?(ja?p.alter:''):'Erwachsen (ab 
 zimmer:ja?st.zimmer:'',teilen:ja&&st.zimmer!=='Nein'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
 btn.disabled=true;btn.textContent='Wird gesendet …';
 try{const res=await(await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();
-if(!res.ok){pwGood=null;try{localStorage.removeItem('kl-pw-ok')}catch(e){}if(res.err==='pw'){go(0);fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw)}else fail('Das hat leider nicht geklappt. Bitte versucht es noch einmal.');return}
+if(!res.ok){pwGood=null;if(res.err==='pw'){go(0);fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw)}else fail('Das hat leider nicht geklappt. Bitte versucht es noch einmal.');return}
 try{localStorage.setItem('kl-antwort','1')}catch(err){}
 document.getElementById('dankeTxt').textContent=ja?'Wir freuen uns auf '+(many()?'euch':'dich')+'! Wenn sich etwas ändert, '+(many()?'könnt ihr eure':'kannst du deine')+' Antwort hier jederzeit anpassen.':'Schade, dass es nicht klappt – danke, dass '+(many()?'ihr Bescheid gebt':'du Bescheid gibst')+'.';
 go(5);markDone();
@@ -592,10 +593,12 @@ go(5);markDone();
 finally{btn.disabled=false;btn.textContent='Antwort absenden'}
 });
 
+const eye=document.getElementById('eye');
+eye.addEventListener('click',()=>{const pf=form.elements.pw,show=pf.type==='password';pf.type=show?'text':'password';eye.setAttribute('aria-pressed',show);eye.setAttribute('aria-label',show?'Passwort verbergen':'Passwort anzeigen');pf.focus({preventScroll:true})});
 /* Öffnen und Schließen */
-let opener=null;
-const open=()=>{opener=document.activeElement;drawPpl();const pwOk=pwGood&&pwGood===st.pw.trim();go(pwOk?1:0);rf.hidden=false;document.documentElement.style.overflow='hidden';requestAnimationFrame(()=>rf.classList.add('on'));setTimeout(()=>document.getElementById(pwOk?'p0':'pw').focus({preventScroll:true}),350);if(location.hash!=='#antwort')history.pushState(null,'','#antwort')};
-const close=()=>{rf.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{rf.hidden=true},350);if(location.hash==='#antwort')history.back();opener&&opener.focus&&opener.focus({preventScroll:true})};
+let opener=null,pushed=false;
+const open=()=>{opener=document.activeElement;st.pw='';pwGood=null;const pf=form.elements.pw;pf.value='';pf.type='password';eye.setAttribute('aria-pressed','false');eye.setAttribute('aria-label','Passwort anzeigen');drawPpl();const pwOk=false;go(0);rf.hidden=false;document.documentElement.style.overflow='hidden';requestAnimationFrame(()=>rf.classList.add('on'));setTimeout(()=>document.getElementById(pwOk?'p0':'pw').focus({preventScroll:true}),350);if(location.hash!=='#antwort'){history.pushState(null,'','#antwort');pushed=true}};
+const close=()=>{rf.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{rf.hidden=true},350);if(location.hash==='#antwort'){if(pushed){pushed=false;history.back()}else history.replaceState(null,'',location.pathname+location.search)}opener&&opener.focus&&opener.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(a){e.preventDefault();open()}});
 document.getElementById('rfX').onclick=close;
 rf.addEventListener('click',e=>{if(e.target===rf)close()});
