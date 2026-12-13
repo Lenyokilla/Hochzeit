@@ -42,7 +42,7 @@ p{margin:0 0 1em}
 @media(max-width:700px){.nav div{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:6px 16px}.nav div::-webkit-scrollbar{display:none}.nav a{flex:none}}
 </style>
 <nav class="nav" aria-label="Abschnitte"><div>
-<a href="#ablauf">Ablauf</a><a href="#anreise">Anreise</a><a href="#uebernachten">Übernachten</a><a href="#anmelden">Antworten</a>
+<a href="#ablauf">Ablauf</a><a href="#anreise">Anreise</a><a href="#uebernachten">Übernachten</a><a href="#hinweise">Gut zu wissen</a><a href="#anmelden">Antworten</a>
 </div></nav>
 
 <style>
@@ -291,6 +291,7 @@ p{margin:0 0 1em}
 .pair section+section{margin-top:28px}
 </style>
 <section class="band" id="hinweise">
+<h2>Gut zu wissen</h2>
 <div class="wrap pair">
 <img src="img/ring.jpg" alt="Katrins Hand mit Ehering am Brautstrauß">
 <div>
@@ -615,6 +616,9 @@ if((()=>{try{return localStorage.getItem('kl-antwort')==='1'}catch(e){return fal
 
 
 <script>
+/* Beim Öffnen des Links immer oben anfangen – außer der Link zeigt auf einen Abschnitt */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+{const h=location.hash.slice(1);if(!h||!document.getElementById(h)){addEventListener('load',()=>scrollTo(0,0));scrollTo(0,0)}}
 {
 const photos=[
 ["katrin.jpg","Katrin mit Brautstrauß, lächelnd im Wind"],
