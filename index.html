@@ -577,7 +577,9 @@ try{const r=await(await fetch(ENDPOINT+'?pw='+encodeURIComponent(st.pw.trim())))
 catch(err){fail('Das Passwort konnte gerade nicht geprüft werden. Bitte prüft eure Internetverbindung.');return false}
 finally{b.disabled=false;b.textContent='Weiter'}};
 /* Absenden */
-form.addEventListener('submit',async e=>{e.preventDefault();if(!ok())return;
+form.addEventListener('submit',async e=>{e.preventDefault();
+if(cur!==4){const n=stepEl().querySelector('[data-next]');if(n)n.click();return}   /* Enter/„Los“ auf der Tastatur = Weiter */
+if(!ok())return;
 const btn=document.getElementById('send');
 if(!ENDPOINT)return fail('Das Antwortformular wird gerade eingerichtet – bitte versucht es in Kürze noch einmal.');
 const ja=st.dabei==='ja';
