@@ -414,7 +414,7 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .seg{display:inline-flex;margin:2px 0 4px;border:1px solid var(--line);border-radius:999px;padding:2px}
 .seg label{position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;font:500 16px/1 "Cormorant Garamond",serif;color:var(--soft);transition:background .2s,color .2s}
+.seg span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:999px;font:500 16px/1 "Cormorant Garamond",serif;color:var(--soft);transition:background .2s,color .2s}
 .seg input:checked+span{background:var(--line);color:var(--ink)}
 .seg input:focus-visible+span{outline:2px solid var(--sage);outline-offset:2px}
 .prices{font-size:17px;line-height:1.55;border-left:3px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
@@ -536,9 +536,9 @@ let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.no
 const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
-const KIND='Kind (bis 8 Jahre)';
-st.ppl.forEach(p=>{p.alter=(p.kind||/^(Kind|Kleinkind)/.test(p.alter||''))?KIND:'Erwachsen';delete p.kind;delete p.jahre});
-const altTxt=p=>p.alter===KIND?KIND:'Erwachsen';
+const ALTER=[['Erwachsen','Erwachsen'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
+st.ppl.forEach(p=>{const a=p.alter||'';p.alter=ALTER.some(x=>x[0]===a)?a:/^Kleinkind/.test(a)?ALTER[3][0]:(p.kind||/^Kind/.test(a))?ALTER[2][0]:'Erwachsen';delete p.kind;delete p.jahre});
+const altTxt=p=>ALTER.some(x=>x[0]===p.alter)?p.alter:'Erwachsen';
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
 if(!st.ppl[0].name&&gast)st.ppl[0].name=gast.replace(/^Liebe[rs]? /,'').replace(/ und .*/,'');
 const save=()=>ls.set('kl-entwurf',Object.assign({},st,{pw:''}));
@@ -565,7 +565,7 @@ const voice=()=>form.querySelectorAll('[data-ihr]').forEach(el=>el.textContent=m
 const chips=(name,vals,cur,wide)=>`<div class="chips${wide?' wide':''}" role="radiogroup">${vals.map(v=>`<label><input type="radio" name="${name}" value="${esc(v)}"${v===cur?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div>`;
 const essen=document.getElementById('essen');
 const drawEssen=()=>{
-essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}</h4>${i?`<div class="seg" role="radiogroup" aria-label="Alter von ${nm}">${['Erwachsen',KIND].map(v=>`<label><input type="radio" name="alter${i}" value="${esc(v)}"${(p.alter||'Erwachsen')===v?' checked':''}><span>${v==='Erwachsen'?'Erwachsen':'Kind bis 8 Jahre'}</span></label>`).join('')}</div>`:''}
+essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}</h4>${i?`<div class="seg" role="radiogroup" aria-label="Alter von ${nm} in Jahren">${ALTER.map(([v,t])=>`<label><input type="radio" name="alter${i}" value="${esc(v)}"${(p.alter||'Erwachsen')===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`:''}
 <span class="q">Essen</span>${chips('essen'+i,['Ganz normal','Vegetarisch','Vegan'],p.essen)}
 <label class="q" for="all${i}">Allergien oder Unverträglichkeiten</label>
 <input type="text" id="all${i}" data-all="${i}" value="${esc(p.allergien)}" placeholder="Optional – z. B. Nüsse, Laktose"></div>`}).join('');
