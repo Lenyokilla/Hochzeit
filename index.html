@@ -485,10 +485,10 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 <div class="slide" id="schlafBox"><div>
 <span class="q" id="qZimmer" data-ihr="Was wäre euch lieber?" data-du="Was wäre dir lieber?"></span>
 <div class="chips wide two" role="radiogroup" aria-labelledby="qZimmer">
-<label><input type="radio" name="zimmer" value="Gästehaus"><span>Gästehaus<small>45,50 € p. P. im Doppelzimmer · Bettwäsche und Handtücher inklusive</small></span></label>
-<label><input type="radio" name="zimmer" value="Herberge okay"><span>Herberge ist auch okay<small>29 € p. P. · Stockbetten, gemeinsame Bäder</small></span></label>
+<label><input type="radio" name="zimmer" value="Gästehaus"><span>Gästehaus<small>91 € pro Doppelzimmer, Familienzimmer 144–164 € · Bettwäsche und Handtücher inklusive</small></span></label>
+<label><input type="radio" name="zimmer" value="Herberge"><span>Herberge<small>29 € pro Person · Stockbetten, gemeinsame Bäder</small></span></label>
 </div>
-<p class="rnote">Dazu Frühstück 14 € p. P. Familien mit Kindern bringen wir im Gästehaus unter: Kinder bis 3 Jahre frei, 4–8 Jahre halber Preis. Zimmer ab 16 Uhr, Auschecken bis 10 Uhr. <span data-ihr="Bezahlt wird direkt an uns, die Kontodaten bekommt ihr Anfang März." data-du="Bezahlt wird direkt an uns, die Kontodaten bekommst du Anfang März."></span></p>
+<p class="rnote">Dazu Frühstück 14 € pro Person. Familien mit Kindern bringen wir im Gästehaus unter: Kinder bis 3 Jahre frei, 4–8 Jahre halber Preis. Zimmer ab 16 Uhr, Auschecken bis 10 Uhr. <span data-ihr="Bezahlt wird direkt an uns, die Kontodaten bekommt ihr Anfang März." data-du="Bezahlt wird direkt an uns, die Kontodaten bekommst du Anfang März."></span></p>
 <label class="q" for="teilen" data-ihr="Möchtet ihr euch ein Zimmer mit anderen Gästen teilen? Mit wem?" data-du="Möchtest du dir ein Zimmer mit anderen Gästen teilen? Mit wem?"></label>
 <input type="text" id="teilen" name="teilen" placeholder="Optional – z. B. Namen anderer Gäste">
 </div></div>
@@ -584,7 +584,7 @@ essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.p
 /* einfache Felder */
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
 ['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
-if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
+if(st.zimmer==='Herberge okay')st.zimmer='Herberge';if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
 ['dabei','schlafen','zimmer','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
 const sync=()=>{slide('schlafBox',st.schlafen==='ja');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
 
