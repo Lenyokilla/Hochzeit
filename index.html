@@ -411,6 +411,10 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .chips.wide span{width:100%;border-radius:16px;min-height:54px}
 .pcard{border:1px solid var(--line);border-radius:18px;padding:4px 18px 18px;margin-top:16px;background:color-mix(in srgb,var(--card) 60%,transparent)}
 .pcard h4{margin-top:16px}
+.kidlink{display:inline-block;margin-top:14px;padding:6px 0;background:none;border:0;color:var(--soft);font:500 18px/1.3 "Cormorant Garamond",serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.kidrow{display:flex;align-items:center;gap:12px}
+.kidrow input{width:120px;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:19px/1.4 "Cormorant Garamond",serif;font-variant-numeric:lining-nums}
+.kidrow span{font:500 19px "Cormorant Garamond",serif}
 .prices{font-size:17px;line-height:1.55;border-left:3px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
 .slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .slide>div{overflow:hidden}
@@ -530,6 +534,8 @@ let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.no
 const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
+st.ppl.forEach(p=>{if(p.kind===undefined)p.kind=/^(Kind|Kleinkind)/.test(p.alter||'');if(p.jahre===undefined)p.jahre=''});
+const altTxt=p=>{if(!p.kind)return 'Erwachsen';const j=+p.jahre;return (j<=3?'Kleinkind, ':'Kind, ')+(j===0?'unter 1 Jahr':j===1?'1 Jahr':j+' Jahre')};
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
 if(!st.ppl[0].name&&gast)st.ppl[0].name=gast.replace(/^Liebe[rs]? /,'').replace(/ und .*/,'');
 const save=()=>ls.set('kl-entwurf',Object.assign({},st,{pw:''}));
@@ -545,7 +551,7 @@ if(focusIdx!=null){const li=ppl.children[focusIdx];requestAnimationFrame(()=>{li
 };
 ppl.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.ppl[i].name=e.target.value;save()}});
 ppl.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm,li=b.closest('li');li.style.opacity=0;li.style.transform='translateX(16px)';setTimeout(()=>{st.ppl.splice(i,1);save();drawPpl();const n=ppl.querySelectorAll('input')[Math.min(i,st.ppl.length-1)];n&&n.focus({preventScroll:true})},220)});
-add.addEventListener('click',()=>{if(st.ppl.length>=MAX)return;st.ppl.push({name:'',alter:'',essen:'',allergien:''});save();drawPpl(st.ppl.length-1)});
+add.addEventListener('click',()=>{if(st.ppl.length>=MAX)return;st.ppl.push({name:'',alter:'',kind:false,jahre:'',essen:'',allergien:''});save();drawPpl(st.ppl.length-1)});
 ppl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add.click()}});
 
 /* du/ihr */
@@ -557,13 +563,14 @@ const chips=(name,vals,cur,wide)=>`<div class="chips${wide?' wide':''}" role="ra
 const essen=document.getElementById('essen');
 const drawEssen=()=>{
 essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}</h4>
-${i?`<span class="q">${nm} ist …</span>${chips('alter'+i,['Erwachsen (ab 13 Jahren)','Kind (4–12 Jahre)','Kleinkind (0–3 Jahre)'],p.alter)}`:''}
+${i?(p.kind?`<label class="q" for="j${i}">Wie alt ist ${nm}?</label><div class="kidrow"><input type="number" inputmode="numeric" min="0" max="17" id="j${i}" data-j="${i}" value="${esc(p.jahre)}" placeholder="z. B. 6"><span>Jahre</span></div><button type="button" class="kidlink" data-kid="${i}" data-v="0">Doch erwachsen</button>`:`<button type="button" class="kidlink" data-kid="${i}" data-v="1">Ist ein Kind? Alter angeben</button>`):''}
 <span class="q">${i?'Was isst '+nm+'?':'Was isst du?'}</span>${chips('essen'+i,['Ganz normal','Vegetarisch','Vegan'],p.essen)}
 <label class="q" for="all${i}">${i?'Allergien oder Unverträglichkeiten von '+nm+'?':'Hast du Allergien oder Unverträglichkeiten?'}</label>
 <input type="text" id="all${i}" data-all="${i}" value="${esc(p.allergien)}" placeholder="Optional – z. B. Nüsse, Laktose"></div>`}).join('');
 };
 essen.addEventListener('change',e=>{const m=e.target.name&&e.target.name.match(/^(alter|essen)(\d)$/);if(m){st.ppl[+m[2]][m[1]]=e.target.value;save()}});
-essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.ppl[i].allergien=e.target.value;save()}});
+essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.ppl[i].allergien=e.target.value;save()}const j=e.target.dataset.j;if(j!=null){st.ppl[j].jahre=e.target.value;save()}});
+essen.addEventListener('click',e=>{const b=e.target.closest('[data-kid]');if(!b)return;const i=+b.dataset.kid;st.ppl[i].kind=b.dataset.v==='1';save();drawEssen();if(st.ppl[i].kind){const n=document.getElementById('j'+i);n&&n.focus({preventScroll:true})}});
 
 /* einfache Felder */
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
@@ -577,7 +584,7 @@ const fail=(msg,el)=>{const e=stepEl().querySelector('.err');e.textContent=msg;i
 const ok=()=>{stepEl().querySelector('.err').textContent='';
 if(cur===0&&!st.pw.trim())return fail('Bitte gib das Passwort aus unserer Nachricht ein.',form.elements.pw);
 if(cur===1){st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.')}
-if(cur===2){for(let i=0;i<st.ppl.length;i++){const p=st.ppl[i];if(i&&!p.alter)return fail('Bitte wähle für '+p.name+' eine Altersgruppe aus.');if(!p.essen)return fail('Bitte wähle aus, was '+(i?p.name:'du')+' isst.')}}
+if(cur===2){for(let i=0;i<st.ppl.length;i++){const p=st.ppl[i];if(i&&p.kind&&(String(p.jahre).trim()===''||+p.jahre<0||+p.jahre>17||!Number.isInteger(+p.jahre)))return fail('Bitte gib das Alter von '+p.name+' in Jahren an.',document.getElementById('j'+i));if(!p.essen)return fail('Bitte wähle aus, was '+(i?p.name:'du')+' isst.')}}
 if(cur===3&&!st.zimmer)return fail('Bitte wähle aus, ob du/ihr übernachten möchtet.');
 if(cur===4&&st.dabei==='ja'){if(!st.beitrag)return fail('Bitte sag uns kurz, ob du/ihr einen Beitrag plant.');if(st.beitrag==='ja'&&!st.kontakt.trim())return fail('Bitte gib eine Handynummer oder E-Mail für unsere Trauzeugen an.',form.elements.kontakt)}
 return true};
@@ -601,7 +608,7 @@ const btn=document.getElementById('send');
 if(!ENDPOINT)return fail('Das Antwortformular wird gerade eingerichtet – bitte versucht es in Kürze noch einmal.');
 const ja=st.dabei==='ja';
 const data={key:KEY,pw:st.pw.trim(),id,gast,website:form.elements.website.value,dabei:st.dabei,
-personen:st.ppl.map((p,i)=>({name:p.name,alter:i?(ja?p.alter:''):'Erwachsen (ab 13 Jahren)',essen:ja?p.essen:'',allergien:ja?p.allergien.trim():''})),
+personen:st.ppl.map((p,i)=>({name:p.name,alter:ja?(i?altTxt(p):'Erwachsen'):'',essen:ja?p.essen:'',allergien:ja?p.allergien.trim():''})),
 zimmer:ja?st.zimmer:'',teilen:ja&&st.zimmer!=='Nein'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
 btn.disabled=true;btn.textContent='Wird gesendet …';
 try{const res=await(await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();
