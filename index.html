@@ -545,7 +545,7 @@ const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
 const ALTER=[['Erwachsen','Erwachsener'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
-st.ppl.forEach(p=>{const a=p.alter||'';p.alter=ALTER.some(x=>x[0]===a)?a:/^Kleinkind/.test(a)?ALTER[3][0]:(p.kind||/^Kind/.test(a))?ALTER[2][0]:'Erwachsen';delete p.kind;delete p.jahre});
+st.ppl.forEach(p=>{if(p.essen==='Ganz normal')p.essen='Mit Fleisch & Fisch';const a=p.alter||'';p.alter=ALTER.some(x=>x[0]===a)?a:/^Kleinkind/.test(a)?ALTER[3][0]:(p.kind||/^Kind/.test(a))?ALTER[2][0]:'Erwachsen';delete p.kind;delete p.jahre});
 const altTxt=p=>ALTER.some(x=>x[0]===p.alter)?p.alter:'Erwachsen';
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
 if(!st.ppl[0].name&&gast)st.ppl[0].name=gast.replace(/^Liebe[rs]? /,'').replace(/ und .*/,'');
@@ -574,7 +574,7 @@ const chips=(name,vals,cur,wide)=>`<div class="chips${wide?' wide':''}" role="ra
 const essen=document.getElementById('essen');
 const drawEssen=()=>{
 essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}</h4>${i?`<div class="seg" role="radiogroup" aria-label="Alter von ${nm} in Jahren">${ALTER.map(([v,t])=>`<label><input type="radio" name="alter${i}" value="${esc(v)}"${(p.alter||'Erwachsen')===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`:''}
-<span class="q">Essen</span>${chips('essen'+i,['Ganz normal','Vegetarisch','Vegan'],p.essen)}
+<span class="q">Essen</span>${chips('essen'+i,['Mit Fleisch & Fisch','Vegetarisch','Vegan'],p.essen)}
 <label class="q" for="all${i}">Allergien oder Unverträglichkeiten</label>
 <input type="text" id="all${i}" data-all="${i}" value="${esc(p.allergien)}" placeholder="Optional – z. B. Nüsse, Laktose"></div>`}).join('');
 };
