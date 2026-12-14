@@ -411,13 +411,12 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .chips.wide span{width:100%;border-radius:16px;min-height:54px}
 .pcard{border:1px solid var(--line);border-radius:18px;padding:4px 18px 18px;margin-top:16px;background:color-mix(in srgb,var(--card) 60%,transparent)}
 .pcard h4{margin-top:16px}
-.pcard h4 small{font-size:.8em;color:var(--soft)}
-.kidlink{display:inline-block;margin-top:14px;padding:6px 0;background:none;border:0;color:var(--soft);font:500 18px/1.3 "Cormorant Garamond",serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.ppl li{flex-wrap:wrap}
-.ppl li input[data-i]{flex:1 1 0;width:auto;min-width:0}
-.kidline{flex-basis:100%;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:-2px;font:500 18px "Cormorant Garamond",serif;color:var(--soft)}
-.kidline .kidlink{margin:0;padding:2px 0;font-size:17px}
-.kidline input{width:84px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:19px/1.4 "Cormorant Garamond",serif;font-variant-numeric:lining-nums}
+.seg{display:inline-flex;margin:2px 0 4px;border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;font:500 16px/1 "Cormorant Garamond",serif;color:var(--soft);transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--line);color:var(--ink)}
+.seg input:focus-visible+span{outline:2px solid var(--sage);outline-offset:2px}
 .prices{font-size:17px;line-height:1.55;border-left:3px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
 .slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .slide>div{overflow:hidden}
@@ -537,8 +536,9 @@ let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.no
 const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
-st.ppl.forEach(p=>{if(p.kind===undefined)p.kind=/^(Kind|Kleinkind)/.test(p.alter||'');if(p.jahre===undefined)p.jahre=''});
-const altTxt=p=>{if(!p.kind)return 'Erwachsen';const j=+p.jahre;return (j<=3?'Kleinkind, ':'Kind, ')+(j===0?'unter 1 Jahr':j===1?'1 Jahr':j+' Jahre')};
+const KIND='Kind (bis 8 Jahre)';
+st.ppl.forEach(p=>{p.alter=(p.kind||/^(Kind|Kleinkind)/.test(p.alter||''))?KIND:'Erwachsen';delete p.kind;delete p.jahre});
+const altTxt=p=>p.alter===KIND?KIND:'Erwachsen';
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
 if(!st.ppl[0].name&&gast)st.ppl[0].name=gast.replace(/^Liebe[rs]? /,'').replace(/ und .*/,'');
 const save=()=>ls.set('kl-entwurf',Object.assign({},st,{pw:''}));
@@ -548,13 +548,13 @@ const stepEl=()=>steps.find(s=>+s.dataset.step===cur);
 /* Personenliste */
 const ppl=document.getElementById('ppl'),add=document.getElementById('add');
 const drawPpl=(focusIdx)=>{
-ppl.innerHTML=st.ppl.map((p,i)=>`<li${i===focusIdx?' class="new"':''}><span class="num">${i+1}</span><input type="text" id="p${i}" data-i="${i}" value="${esc(p.name)}" placeholder="${i?'Vor- und Nachname':'Dein Vor- und Nachname'}" autocomplete="${i?'off':'name'}" aria-label="Person ${i+1}: Vor- und Nachname">${i?`<button type="button" class="rm" data-rm="${i}" aria-label="Person ${i+1} entfernen">×</button><div class="kidline">${p.kind?`<label for="j${i}">Alter</label><input type="number" inputmode="numeric" min="0" max="17" id="j${i}" data-j="${i}" value="${esc(p.jahre)}" placeholder="–"><span>Jahre</span><button type="button" class="kidlink" data-kid="${i}" data-v="0">kein Kind</button>`:`<button type="button" class="kidlink" data-kid="${i}" data-v="1">Kind? Alter angeben</button>`}</div>`:''}</li>`).join('');
+ppl.innerHTML=st.ppl.map((p,i)=>`<li${i===focusIdx?' class="new"':''}><span class="num">${i+1}</span><input type="text" id="p${i}" data-i="${i}" value="${esc(p.name)}" placeholder="${i?'Vor- und Nachname':'Dein Vor- und Nachname'}" autocomplete="${i?'off':'name'}" aria-label="Person ${i+1}: Vor- und Nachname">${i?`<button type="button" class="rm" data-rm="${i}" aria-label="Person ${i+1} entfernen">×</button>`:''}</li>`).join('');
 add.hidden=st.ppl.length>=MAX;
 if(focusIdx!=null){const li=ppl.children[focusIdx];requestAnimationFrame(()=>{li.classList.remove('new');const inp=li.querySelector('input');inp.focus({preventScroll:true});li.scrollIntoView({behavior:'smooth',block:'center'})})}
 };
-ppl.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.ppl[i].name=e.target.value;save()}const j=e.target.dataset.j;if(j!=null){st.ppl[j].jahre=e.target.value;save()}});
-ppl.addEventListener('click',e=>{const k=e.target.closest('[data-kid]');if(k){const i=+k.dataset.kid;st.ppl[i].kind=k.dataset.v==='1';save();drawPpl();if(st.ppl[i].kind){const n=document.getElementById('j'+i);n&&n.focus({preventScroll:true})}return}const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm,li=b.closest('li');li.style.opacity=0;li.style.transform='translateX(16px)';setTimeout(()=>{st.ppl.splice(i,1);save();drawPpl();const n=ppl.querySelectorAll('input[data-i]')[Math.min(i,st.ppl.length-1)];n&&n.focus({preventScroll:true})},220)});
-add.addEventListener('click',()=>{if(st.ppl.length>=MAX)return;st.ppl.push({name:'',alter:'',kind:false,jahre:'',essen:'',allergien:''});save();drawPpl(st.ppl.length-1)});
+ppl.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.ppl[i].name=e.target.value;save()}});
+ppl.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm,li=b.closest('li');li.style.opacity=0;li.style.transform='translateX(16px)';setTimeout(()=>{st.ppl.splice(i,1);save();drawPpl();const n=ppl.querySelectorAll('input[data-i]')[Math.min(i,st.ppl.length-1)];n&&n.focus({preventScroll:true})},220)});
+add.addEventListener('click',()=>{if(st.ppl.length>=MAX)return;st.ppl.push({name:'',alter:'Erwachsen',essen:'',allergien:''});save();drawPpl(st.ppl.length-1)});
 ppl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.target.dataset.i!=null)add.click()}});
 
 /* du/ihr */
@@ -565,7 +565,7 @@ const voice=()=>form.querySelectorAll('[data-ihr]').forEach(el=>el.textContent=m
 const chips=(name,vals,cur,wide)=>`<div class="chips${wide?' wide':''}" role="radiogroup">${vals.map(v=>`<label><input type="radio" name="${name}" value="${esc(v)}"${v===cur?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div>`;
 const essen=document.getElementById('essen');
 const drawEssen=()=>{
-essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}${i&&p.kind&&p.jahre!==''?` <small>· ${esc(altTxt(p).replace(/^(Klein)?[Kk]ind, /,''))}</small>`:''}</h4>
+essen.innerHTML=st.ppl.map((p,i)=>{const nm=esc(p.name.trim());return `<div class="pcard"><h4>${i?nm:'Du ('+nm+')'}</h4>${i?`<div class="seg" role="radiogroup" aria-label="Alter von ${nm}">${['Erwachsen',KIND].map(v=>`<label><input type="radio" name="alter${i}" value="${esc(v)}"${(p.alter||'Erwachsen')===v?' checked':''}><span>${v==='Erwachsen'?'Erwachsen':'Kind bis 8 Jahre'}</span></label>`).join('')}</div>`:''}
 <span class="q">Essen</span>${chips('essen'+i,['Ganz normal','Vegetarisch','Vegan'],p.essen)}
 <label class="q" for="all${i}">Allergien oder Unverträglichkeiten</label>
 <input type="text" id="all${i}" data-all="${i}" value="${esc(p.allergien)}" placeholder="Optional – z. B. Nüsse, Laktose"></div>`}).join('');
@@ -584,7 +584,7 @@ const go=n=>{steps.forEach(s=>s.hidden=+s.dataset.step!==n);cur=n;document.getEl
 const fail=(msg,el)=>{const e=stepEl().querySelector('.err');e.textContent=msg;if(el){el.focus({preventScroll:true});el.scrollIntoView({behavior:'smooth',block:'center'})}return false};
 const ok=()=>{stepEl().querySelector('.err').textContent='';
 if(cur===0&&!st.pw.trim())return fail('Bitte gib das Passwort aus unserer Nachricht ein.',form.elements.pw);
-if(cur===1){st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.');if(st.dabei==='ja'){const k=st.ppl.findIndex((p,i)=>i&&p.kind&&(String(p.jahre).trim()===''||+p.jahre<0||+p.jahre>17||!Number.isInteger(+p.jahre)));if(k>0)return fail('Bitte gib das Alter von '+st.ppl[k].name+' in Jahren an.',document.getElementById('j'+k))}}
+if(cur===1){st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.')}
 if(cur===2){for(let i=0;i<st.ppl.length;i++){const p=st.ppl[i];if(!p.essen)return fail('Bitte wähle aus, was '+(i?p.name:'du')+' isst.')}}
 if(cur===3&&!st.zimmer)return fail('Bitte wähle aus, ob du/ihr übernachten möchtet.');
 if(cur===4&&st.dabei==='ja'){if(!st.beitrag)return fail('Bitte sag uns kurz, ob du/ihr einen Beitrag plant.');if(st.beitrag==='ja'&&!st.kontakt.trim())return fail('Bitte gib eine Handynummer oder E-Mail für unsere Trauzeugen an.',form.elements.kontakt)}
