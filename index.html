@@ -418,6 +418,7 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .seg input:checked+span{background:var(--line);color:var(--ink)}
 .seg input:focus-visible+span{outline:2px solid var(--sage);outline-offset:2px}
 .prices{font-size:17px;line-height:1.55;border-left:3px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
+.rnote{font-size:16px;line-height:1.5;color:var(--soft);margin:12px 0 0}
 .slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .slide>div{overflow:hidden}
 .slide.on{grid-template-rows:1fr}
@@ -472,15 +473,19 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 
 <section class="rf-step" data-step="3" hidden>
 <h3>Übernachten im Rittergut</h3>
-<p>Im Rittergut gibt es nur eine begrenzte Zahl an Zimmern für die Nacht vom 3. auf den 4. April. Die verteilen wir selbst – zuerst an Familie und Gäste mit weiter Anreise. Den Wunsch einfach unten auswählen, wir melden uns spätestens Anfang Februar, ob es klappt. Wer nicht vor Ort schläft, organisiert Unterkunft und Heimweg bitte selbst. <span data-ihr="Übernachtung und Frühstück zahlt ihr selbst, wir sagen euch Anfang März, wohin ihr überweisen könnt." data-du="Übernachtung und Frühstück zahlst du selbst, wir sagen dir Anfang März, wohin du überweisen kannst."></span></p>
-<div class="prices"><b>Gästehaus:</b> 91 € pro Doppelzimmer, Familienzimmer 144–164 €, Bettwäsche und Handtücher inklusive<br><b>Herberge:</b> 29 € pro Bett, Stockbetten, gemeinsame Bäder<br><b>Frühstück:</b> 14 € pro Person<br>Kinder bis 3 Jahre kostenlos, 4 bis 8 Jahre zum halben Preis.<br>Anreise ins Zimmer ab 16 Uhr, Auschecken bis 10 Uhr, Frühstück 8:30–10:30 Uhr.</div>
-<span class="q" id="qZimmer" data-ihr="Möchtet ihr im Rittergut übernachten?" data-du="Möchtest du im Rittergut übernachten?"></span>
-<div class="chips wide" role="radiogroup" aria-labelledby="qZimmer">
-<label><input type="radio" name="zimmer" value="Gästehaus"><span>Ja, am liebsten im Gästehaus</span></label>
-<label><input type="radio" name="zimmer" value="Herberge okay"><span>Ja – die Herberge wäre auch völlig okay</span></label>
-<label><input type="radio" name="zimmer" value="Nein"><span>Nein – Heimfahrt oder eigene Unterkunft</span></label>
+<p>Für die Nacht vom 3. auf den 4. April gibt es im Rittergut nur wenige Zimmer. Wir verteilen sie selbst – zuerst an Familie und Gäste mit weiter Anreise – und melden uns bis Anfang Februar.</p>
+<span class="q" id="qSchlafen" data-ihr="Möchtet ihr im Rittergut übernachten?" data-du="Möchtest du im Rittergut übernachten?"></span>
+<div class="chips wide" role="radiogroup" aria-labelledby="qSchlafen">
+<label><input type="radio" name="schlafen" value="ja"><span data-ihr="Ja, wir würden gern dort schlafen" data-du="Ja, ich würde gern dort schlafen"></span></label>
+<label><input type="radio" name="schlafen" value="nein"><span data-ihr="Nein, wir fahren heim oder haben eine eigene Unterkunft" data-du="Nein, ich fahre heim oder habe eine eigene Unterkunft"></span></label>
 </div>
-<div class="slide" id="teilenBox"><div>
+<div class="slide" id="schlafBox"><div>
+<span class="q" id="qZimmer" data-ihr="Was wäre euch lieber?" data-du="Was wäre dir lieber?"></span>
+<div class="chips" role="radiogroup" aria-labelledby="qZimmer">
+<label><input type="radio" name="zimmer" value="Gästehaus"><span>Gästehaus</span></label>
+<label><input type="radio" name="zimmer" value="Herberge okay"><span>Herberge ist auch okay</span></label>
+</div>
+<p class="rnote">Gästehaus: Doppelzimmer 91 €, Familienzimmer 144–164 €, mit Bettwäsche und Handtüchern. Herberge: 29 € pro Bett, Stockbetten, gemeinsame Bäder. Frühstück 14 € pro Person. Kinder bis 3 Jahre frei, 4–8 Jahre halber Preis. Zimmer ab 16 Uhr, Auschecken bis 10 Uhr, Frühstück 8:30–10:30 Uhr. <span data-ihr="Bezahlt wird direkt an uns, die Kontodaten bekommt ihr Anfang März." data-du="Bezahlt wird direkt an uns, die Kontodaten bekommst du Anfang März."></span></p>
 <label class="q" for="teilen" data-ihr="Möchtet ihr euch ein Zimmer mit anderen Gästen teilen? Mit wem?" data-du="Möchtest du dir ein Zimmer mit anderen Gästen teilen? Mit wem?"></label>
 <input type="text" id="teilen" name="teilen" placeholder="Optional – z. B. Namen anderer Gäste">
 </div></div>
@@ -533,7 +538,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rf=document.getElementById('rf'),box=document.getElementById('rfBox'),form=document.getElementById('rform');
 const steps=[...form.querySelectorAll('.rf-step')],bars=[...document.querySelectorAll('#rfSteps i')];
 let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set('kl-id',id)}
-const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
+const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',schlafen:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
 const ALTER=[['Erwachsen','Erwachsener'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
@@ -576,8 +581,9 @@ essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.p
 /* einfache Felder */
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
 ['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
-['dabei','zimmer','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
-const sync=()=>{slide('teilenBox',st.zimmer&&st.zimmer!=='Nein');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
+if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
+['dabei','schlafen','zimmer','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
+const sync=()=>{slide('schlafBox',st.schlafen==='ja');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
 
 /* Schritte */
 const go=n=>{steps.forEach(s=>s.hidden=+s.dataset.step!==n);cur=n;document.getElementById('rfSteps').style.visibility=n===0?'hidden':'';const vis=st.dabei==='nein'?[1,4]:[1,2,3,4];bars.forEach((b,i)=>{const k=vis.indexOf(i+1);b.style.display=k<0?'none':'';b.classList.toggle('on',k>=0&&(n>=5||k<=vis.indexOf(n)))});box.scrollTo({top:0,behavior:'smooth'});voice();sync()};
@@ -586,7 +592,7 @@ const ok=()=>{stepEl().querySelector('.err').textContent='';
 if(cur===0&&!st.pw.trim())return fail('Bitte gib das Passwort aus unserer Nachricht ein.',form.elements.pw);
 if(cur===1){st.ppl.forEach(p=>p.name=p.name.trim());const empty=st.ppl.findIndex(p=>!p.name);if(empty>=0)return fail(empty?'Bitte trag einen Namen ein oder entferne das leere Feld.':'Bitte trag deinen Namen ein.',document.getElementById('p'+empty));if(!st.dabei)return fail('Bitte wähle aus, ob du/ihr dabei seid.')}
 if(cur===2){for(let i=0;i<st.ppl.length;i++){const p=st.ppl[i];if(!p.essen)return fail('Bitte wähle aus, was '+(i?p.name:'du')+' isst.')}}
-if(cur===3&&!st.zimmer)return fail('Bitte wähle aus, ob du/ihr übernachten möchtet.');
+if(cur===3){if(!st.schlafen)return fail('Bitte wähle aus, ob du/ihr im Rittergut übernachten möchtet.');if(st.schlafen==='ja'&&!st.zimmer)return fail('Bitte wähle Gästehaus oder Herberge.')}
 if(cur===4&&st.dabei==='ja'){if(!st.beitrag)return fail('Bitte sag uns kurz, ob du/ihr einen Beitrag plant.');if(st.beitrag==='ja'&&!st.kontakt.trim())return fail('Bitte gib eine Handynummer oder E-Mail für unsere Trauzeugen an.',form.elements.kontakt)}
 return true};
 form.addEventListener('click',e=>{
@@ -610,7 +616,7 @@ if(!ENDPOINT)return fail('Das Antwortformular wird gerade eingerichtet – bitte
 const ja=st.dabei==='ja';
 const data={key:KEY,pw:st.pw.trim(),id,gast,website:form.elements.website.value,dabei:st.dabei,
 personen:st.ppl.map((p,i)=>({name:p.name,alter:ja?(i?altTxt(p):'Erwachsen'):'',essen:ja?p.essen:'',allergien:ja?p.allergien.trim():''})),
-zimmer:ja?st.zimmer:'',teilen:ja&&st.zimmer!=='Nein'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
+zimmer:ja?(st.schlafen==='nein'?'Nein':st.zimmer):'',teilen:ja&&st.schlafen==='ja'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
 btn.disabled=true;btn.textContent='Wird gesendet …';
 try{const res=await(await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();
 if(!res.ok){pwGood=null;if(res.err==='pw'){go(0);fail('Das Passwort stimmt leider nicht. Ihr findet es in unserer Nachricht.',form.elements.pw)}else fail('Das hat leider nicht geklappt. Bitte versucht es noch einmal.');return}
