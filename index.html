@@ -536,7 +536,7 @@ let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.no
 const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
-const ALTER=[['Erwachsen','Erwachsen'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
+const ALTER=[['Erwachsen','Erwachsener'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
 st.ppl.forEach(p=>{const a=p.alter||'';p.alter=ALTER.some(x=>x[0]===a)?a:/^Kleinkind/.test(a)?ALTER[3][0]:(p.kind||/^Kind/.test(a))?ALTER[2][0]:'Erwachsen';delete p.kind;delete p.jahre});
 const altTxt=p=>ALTER.some(x=>x[0]===p.alter)?p.alter:'Erwachsen';
 const gast=(()=>{try{return localStorage.getItem('kl-name')||''}catch(e){return ''}})();
