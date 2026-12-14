@@ -418,6 +418,9 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 .seg input:checked+span{background:var(--line);color:var(--ink)}
 .seg input:focus-visible+span{outline:2px solid var(--sage);outline-offset:2px}
 .prices{font-size:17px;line-height:1.55;border-left:3px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
+.chips.two label{display:block}
+.chips.two span{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px 20px}
+.chips.two small{font-size:15px;line-height:1.35;opacity:.75}
 .rnote{font-size:16px;line-height:1.5;color:var(--soft);margin:12px 0 0}
 .slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
 .slide>div{overflow:hidden}
@@ -481,11 +484,11 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 </div>
 <div class="slide" id="schlafBox"><div>
 <span class="q" id="qZimmer" data-ihr="Was wäre euch lieber?" data-du="Was wäre dir lieber?"></span>
-<div class="chips" role="radiogroup" aria-labelledby="qZimmer">
-<label><input type="radio" name="zimmer" value="Gästehaus"><span>Gästehaus</span></label>
-<label><input type="radio" name="zimmer" value="Herberge okay"><span>Herberge ist auch okay</span></label>
+<div class="chips wide two" role="radiogroup" aria-labelledby="qZimmer">
+<label><input type="radio" name="zimmer" value="Gästehaus"><span>Gästehaus<small>45,50 € p. P. im Doppelzimmer · Bettwäsche und Handtücher inklusive</small></span></label>
+<label><input type="radio" name="zimmer" value="Herberge okay"><span>Herberge ist auch okay<small>29 € p. P. · Stockbetten, gemeinsame Bäder</small></span></label>
 </div>
-<p class="rnote">Gästehaus: Doppelzimmer 91 €, Familienzimmer 144–164 €, mit Bettwäsche und Handtüchern. Herberge: 29 € pro Bett, Stockbetten, gemeinsame Bäder. Frühstück 14 € pro Person. Kinder bis 3 Jahre frei, 4–8 Jahre halber Preis. Zimmer ab 16 Uhr, Auschecken bis 10 Uhr, Frühstück 8:30–10:30 Uhr. <span data-ihr="Bezahlt wird direkt an uns, die Kontodaten bekommt ihr Anfang März." data-du="Bezahlt wird direkt an uns, die Kontodaten bekommst du Anfang März."></span></p>
+<p class="rnote">Dazu Frühstück 14 € p. P. Kinder bis 3 Jahre frei, 4–8 Jahre halber Preis. Zimmer ab 16 Uhr, Auschecken bis 10 Uhr. <span data-ihr="Bezahlt wird direkt an uns, die Kontodaten bekommt ihr Anfang März." data-du="Bezahlt wird direkt an uns, die Kontodaten bekommst du Anfang März."></span></p>
 <label class="q" for="teilen" data-ihr="Möchtet ihr euch ein Zimmer mit anderen Gästen teilen? Mit wem?" data-du="Möchtest du dir ein Zimmer mit anderen Gästen teilen? Mit wem?"></label>
 <input type="text" id="teilen" name="teilen" placeholder="Optional – z. B. Namen anderer Gäste">
 </div></div>
