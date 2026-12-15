@@ -496,9 +496,9 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 <span class="q" id="qFahrt" data-ihr="Wie kommt ihr hin und zurück?" data-du="Wie kommst du hin und zurück?"></span>
 <p class="rnote" style="margin:0 0 10px">Optional – am Wochenende fahren keine Busse bis zum Rittergut. Wir bringen gern Fahrgemeinschaften zusammen.</p>
 <div class="chips wide" role="radiogroup" aria-labelledby="qFahrt">
-<label><input type="radio" name="fahrt" value="Fährt selbst"><span data-ihr="Wir fahren selbst" data-du="Ich fahre selbst"></span></label>
-<label><input type="radio" name="fahrt" value="Kann jemanden mitnehmen"><span data-ihr="Wir können noch jemanden mitnehmen" data-du="Ich kann noch jemanden mitnehmen"></span></label>
+<label><input type="radio" name="fahrt" value="Hat Plätze frei"><span data-ihr="Wir fahren selbst und haben noch Plätze frei" data-du="Ich fahre selbst und habe noch Plätze frei"></span></label>
 <label><input type="radio" name="fahrt" value="Sucht Mitfahrgelegenheit"><span data-ihr="Wir suchen eine Mitfahrgelegenheit" data-du="Ich suche eine Mitfahrgelegenheit"></span></label>
+<label><input type="radio" name="fahrt" value="Organisiert selbst"><span data-ihr="Wir organisieren unsere An- und Abreise selbst" data-du="Ich organisiere meine An- und Abreise selbst"></span></label>
 </div>
 <p class="err" role="alert"></p>
 <div class="rf-nav"><button type="button" class="btn ghost" data-back>Zurück</button><button type="button" class="btn" data-next>Weiter</button></div>
@@ -592,7 +592,7 @@ essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.p
 /* einfache Felder */
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
 ['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
-if(st.zimmer==='Herberge okay')st.zimmer='Herberge';if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
+st.fahrt=({'Fährt selbst':'Organisiert selbst','Kann jemanden mitnehmen':'Hat Plätze frei'})[st.fahrt]||st.fahrt||'';if(st.zimmer==='Herberge okay')st.zimmer='Herberge';if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
 ['dabei','schlafen','zimmer','fahrt','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
 form.querySelectorAll('[name=fahrt]').forEach(r=>r.addEventListener('click',()=>{if(st.fahrt===r.value){r.checked=false;st.fahrt='';save();sync()}}));   /* optionale Frage: erneutes Antippen hebt die Auswahl auf */
 const sync=()=>{slide('schlafBox',st.schlafen==='ja');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
