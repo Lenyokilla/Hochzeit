@@ -594,6 +594,7 @@ const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on)
 ['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
 if(st.zimmer==='Herberge okay')st.zimmer='Herberge';if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
 ['dabei','schlafen','zimmer','fahrt','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
+form.querySelectorAll('[name=fahrt]').forEach(r=>r.addEventListener('click',()=>{if(st.fahrt===r.value){r.checked=false;st.fahrt='';save();sync()}}));   /* optionale Frage: erneutes Antippen hebt die Auswahl auf */
 const sync=()=>{slide('schlafBox',st.schlafen==='ja');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
 
 /* Schritte */
