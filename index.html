@@ -52,7 +52,7 @@ p{margin:0 0 1em}
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .nav div{max-width:1040px;margin:0 auto;display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center;padding:10px 16px}
 .nav a{color:var(--ink);text-decoration:none;font:15px/1 Marcellus,serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 2px}
-.nav a:hover{color:var(--sage)}
+@media(hover:hover){.nav a:hover{color:var(--sage)}}
 .nav a.pill{background:var(--btn);color:var(--btnink);border-radius:999px;padding:8px 14px}
 @media(max-width:700px){.nav div{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:6px 16px}.nav div::-webkit-scrollbar{display:none}.nav a{flex:none}}
 .nav a{position:relative}
