@@ -55,6 +55,10 @@ p{margin:0 0 1em}
 .nav a:hover{color:var(--sage)}
 .nav a.pill{background:var(--btn);color:var(--btnink);border-radius:999px;padding:8px 14px}
 @media(max-width:700px){.nav div{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:6px 16px}.nav div::-webkit-scrollbar{display:none}.nav a{flex:none}}
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:center;transition:transform .35s ease}
+.nav a.on::after{transform:scaleX(1)}
+@media(max-width:700px){.nav.fr div{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.nav.fl div{-webkit-mask-image:linear-gradient(to right,transparent,#000 18%);mask-image:linear-gradient(to right,transparent,#000 18%)}.nav.fl.fr div{-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}}
 </style>
 <nav class="nav" aria-label="Abschnitte"><div>
 <a href="#ablauf">Ablauf</a><a href="#anreise">Anreise</a><a href="#uebernachten">Übernachten</a><a href="#hinweise">Gut zu wissen</a><a href="#anmelden">Antworten</a>
@@ -735,6 +739,18 @@ const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
 cd.innerHTML=[[d,d===1?'Tag':'Tage'],[h,h===1?'Stunde':'Stunden'],[m,m===1?'Minute':'Minuten']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')};
 tick();setInterval(tick,30000);
 }
+</script>
+<script>
+/* Kopfleiste: aktiven Abschnitt markieren, am Handy mitwandern und Ränder andeuten */
+(()=>{const nav=document.querySelector('.nav'),bar=nav.querySelector('div'),links=[...bar.querySelectorAll('a')];
+const secs=links.map(a=>document.getElementById(a.hash.slice(1)));let cur=null,tick=false;
+const edges=()=>{nav.classList.toggle('fl',bar.scrollLeft>4);nav.classList.toggle('fr',bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4)};
+const upd=()=>{tick=false;const y=nav.offsetHeight+80;let i=-1;secs.forEach((s,k)=>{if(s&&s.getBoundingClientRect().top<=y)i=k});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)i=links.length-1;
+const a=links[i]||null;if(a===cur)return;cur=a;links.forEach(l=>{l.classList.toggle('on',l===a);if(l===a)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
+if(a&&bar.scrollWidth>bar.clientWidth){const l=a.offsetLeft,r=l+a.offsetWidth;if(l<bar.scrollLeft+24||r>bar.scrollLeft+bar.clientWidth-24)bar.scrollTo({left:Math.max(0,l-(bar.clientWidth-a.offsetWidth)/2),behavior:'smooth'})}};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+bar.addEventListener('scroll',edges,{passive:true});addEventListener('resize',()=>{edges();cur=null;upd()});edges();upd()})();
 </script>
 </body>
 </html>
