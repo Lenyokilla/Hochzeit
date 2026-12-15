@@ -200,6 +200,7 @@ p{margin:0 0 1em}
 <div class="where">
 <p class="addr">Rittergut Limbach<br>Am Rittergut 7<br>01723 Wilsdruff, OT Limbach</p>
 <p class="park"><span class="pi" aria-hidden="true">P</span>Parken direkt an der Lindenallee, vor dem Gelände</p>
+<p>Am Wochenende fahren keine Busse bis zum Rittergut. Kommt am besten mit dem Auto oder in Fahrgemeinschaft – wer eine Mitfahrgelegenheit sucht oder Plätze frei hat, gibt das einfach im Antwortformular an.</p>
 <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Rittergut+Limbach+Am+Rittergut+7+01723+Wilsdruff">In Google Maps öffnen</a>
 </div>
 <div class="plan"><svg viewBox="0 0 550 429" role="img" aria-label="Lageplan: Rittergut Limbach am Schlossteich. Tenne und Herberge im Gebäude am Teich, Gästehaus im Flügel an der Straße Am Rittergut. Parkplatz an der Lindenallee, die nach Osten zur A4-Abfahrt Wilsdruff führt.">
@@ -492,6 +493,13 @@ footer .names{font-size:48px;color:var(--ink);margin:0}
 <label class="q" for="teilen" data-ihr="Möchtet ihr euch ein Zimmer mit anderen Gästen teilen? Mit wem?" data-du="Möchtest du dir ein Zimmer mit anderen Gästen teilen? Mit wem?"></label>
 <input type="text" id="teilen" name="teilen" placeholder="Optional – z. B. Namen anderer Gäste">
 </div></div>
+<span class="q" id="qFahrt" data-ihr="Wie kommt ihr hin und zurück?" data-du="Wie kommst du hin und zurück?"></span>
+<p class="rnote" style="margin:0 0 10px">Optional – am Wochenende fahren keine Busse bis zum Rittergut. Wir bringen gern Fahrgemeinschaften zusammen.</p>
+<div class="chips wide" role="radiogroup" aria-labelledby="qFahrt">
+<label><input type="radio" name="fahrt" value="Fährt selbst"><span data-ihr="Wir fahren selbst" data-du="Ich fahre selbst"></span></label>
+<label><input type="radio" name="fahrt" value="Kann jemanden mitnehmen"><span data-ihr="Wir können noch jemanden mitnehmen" data-du="Ich kann noch jemanden mitnehmen"></span></label>
+<label><input type="radio" name="fahrt" value="Sucht Mitfahrgelegenheit"><span data-ihr="Wir suchen eine Mitfahrgelegenheit" data-du="Ich suche eine Mitfahrgelegenheit"></span></label>
+</div>
 <p class="err" role="alert"></p>
 <div class="rf-nav"><button type="button" class="btn ghost" data-back>Zurück</button><button type="button" class="btn" data-next>Weiter</button></div>
 </section>
@@ -541,7 +549,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rf=document.getElementById('rf'),box=document.getElementById('rfBox'),form=document.getElementById('rform');
 const steps=[...form.querySelectorAll('.rf-step')],bars=[...document.querySelectorAll('#rfSteps i')];
 let id=ls.get('kl-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set('kl-id',id)}
-const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',schlafen:'',zimmer:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
+const blank=()=>({ppl:[{name:'',alter:'Erwachsen',essen:'',allergien:''}],dabei:'',schlafen:'',zimmer:'',fahrt:'',teilen:'',beitrag:'',kontakt:'',song:'',nachricht:'',pw:''});
 let st=Object.assign(blank(),ls.get('kl-entwurf')||{});
 if(!st.ppl||!st.ppl.length)st.ppl=blank().ppl;
 const ALTER=[['Erwachsen','Erwachsener'],['Kind (9–14 Jahre)','9–14 J.'],['Kind (4–8 Jahre)','4–8 J.'],['Kleinkind (0–3 Jahre)','0–3 J.']];
@@ -585,7 +593,7 @@ essen.addEventListener('input',e=>{const i=e.target.dataset.all;if(i!=null){st.p
 const slide=(boxId,on)=>document.getElementById(boxId).classList.toggle('on',on);
 ['pw','teilen','kontakt','song','nachricht'].forEach(k=>{const el=form.elements[k];el.value=st[k]||'';el.addEventListener('input',()=>{st[k]=el.value;save()})});
 if(st.zimmer==='Herberge okay')st.zimmer='Herberge';if(!st.schlafen&&st.zimmer)st.schlafen=st.zimmer==='Nein'?'nein':'ja';if(st.zimmer==='Nein')st.zimmer='';
-['dabei','schlafen','zimmer','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
+['dabei','schlafen','zimmer','fahrt','beitrag'].forEach(k=>{form.querySelectorAll(`[name=${k}]`).forEach(r=>{r.checked=r.value===st[k];r.addEventListener('change',()=>{st[k]=r.value;save();sync()})})});
 const sync=()=>{slide('schlafBox',st.schlafen==='ja');slide('kontaktBox',st.beitrag==='ja');document.getElementById('nurZusage').hidden=st.dabei==='nein'};
 
 /* Schritte */
@@ -617,7 +625,7 @@ if(!ok())return;
 const btn=document.getElementById('send');
 if(!ENDPOINT)return fail('Das Antwortformular wird gerade eingerichtet – bitte versucht es in Kürze noch einmal.');
 const ja=st.dabei==='ja';
-const data={key:KEY,pw:st.pw.trim(),id,gast,website:form.elements.website.value,dabei:st.dabei,
+const data={key:KEY,pw:st.pw.trim(),id,gast:ja?(st.fahrt||''):'',fahrt:ja?(st.fahrt||''):'',website:form.elements.website.value,dabei:st.dabei,
 personen:st.ppl.map((p,i)=>({name:p.name,alter:ja?(i?altTxt(p):'Erwachsen'):'',essen:ja?p.essen:'',allergien:ja?p.allergien.trim():''})),
 zimmer:ja?(st.schlafen==='nein'?'Nein':st.zimmer):'',teilen:ja&&st.schlafen==='ja'?st.teilen.trim():'',beitrag:ja?st.beitrag:'',kontakt:ja&&st.beitrag==='ja'?st.kontakt.trim():'',song:ja?st.song.trim():'',nachricht:st.nachricht.trim()};
 btn.disabled=true;btn.textContent='Wird gesendet …';
